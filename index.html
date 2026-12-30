@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كل سنة حبك إلي — صفا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #12090b;
+      --paper: #f6f0e6;
+      --paper-shadow: #e6dccb;
+      --ink: #241619;
+      --burgundy: #5d1624;
+      --burgundy-deep: #3d0c16;
+      --gold: #d6b37c;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(circle at top, rgba(133, 28, 49, 0.28), transparent 55%),
+        var(--bg-dark);
+      color: var(--ink);
+      font-family: "Cairo", sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 18px 12px 54px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 18% 22%, rgba(214, 179, 124, 0.65), transparent),
+        radial-gradient(2px 2px at 82% 16%, rgba(255, 248, 238, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 65% 68%, rgba(214, 179, 124, 0.5), transparent),
+        radial-gradient(2px 2px at 28% 82%, rgba(255, 248, 238, 0.4), transparent);
+      animation: floatSparkles 8s ease-in-out infinite alternate;
+    }
+
+    .feed {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .sheet {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+      border: 1px solid rgba(214, 179, 124, 0.28);
+      opacity: 0;
+      transform: translateY(22px);
+      animation: revealSheet 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .sheet:nth-child(2) { animation-delay: 0.16s; }
+    .sheet:nth-child(3) { animation-delay: 0.32s; }
+
+    .sheet-cover {
+      background: linear-gradient(180deg, #1b0e12 0%, var(--burgundy-deep) 55%, var(--burgundy) 100%);
+      color: var(--paper);
+      padding-bottom: 34px;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(0.2) contrast(1.06) brightness(0.92);
+      animation: kenBurns 14s ease-in-out infinite alternate;
+    }
+
+    .photo-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(18, 9, 11, 0.15) 0%,
+        rgba(18, 9, 11, 0.1) 50%,
+        rgba(61, 12, 22, 0.96) 100%
+      );
+    }
+
+    .cover-badge {
+      position: relative;
+      z-index: 2;
+      margin: -68px 22px 0;
+      background:
+        radial-gradient(circle at 12px 12px, transparent 5px, var(--burgundy) 5.5px) 0 0 / 24px 24px,
+        linear-gradient(160deg, #741c2d, #480f1a);
+      border: 1.5px solid rgba(214, 179, 124, 0.72);
+      border-radius: 20px;
+      padding: 26px 22px 24px;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .cover-badge::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 248, 238, 0.18), transparent);
+      transform: skewX(-22deg);
+      animation: shimmer 5.5s ease-in-out infinite;
+    }
+
+    .date-tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      border: 1px solid rgba(214, 179, 124, 0.5);
+      border-radius: 999px;
+      padding: 4px 14px;
+      margin-bottom: 12px;
+    }
+
+    .cover-title {
+      font-family: "Aref Ruqaa", serif;
+      font-size: 32px;
+      line-height: 1.35;
+      color: #fff8ee;
+      margin-bottom: 6px;
+    }
+
+    .names-line {
+      font-family: "Amiri", serif;
+      font-size: 18px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .scroll-hint {
+      font-size: 12px;
+      color: rgba(246, 240, 230, 0.78);
+      animation: bobDown 2s ease-in-out infinite;
+    }
+
+    .sheet-letter {
+      background:
+        radial-gradient(rgba(93, 22, 36, 0.04) 1px, transparent 0) 0 0 / 18px 18px,
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-shadow) 100%);
+      padding: 34px 26px 36px;
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(93, 22, 36, 0.16);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .letter-to {
+      font-family: "Amiri", serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--burgundy);
+    }
+
+    .heart-svg {
+      width: 34px;
+      height: 34px;
+      fill: rgba(93, 22, 36, 0.12);
+      stroke: var(--burgundy);
+      stroke-width: 1.8;
+      animation: heartbeat 1.9s ease-in-out infinite;
+    }
+
+    .letter-body {
+      font-family: "Amiri", serif;
+      font-size: 21px;
+      line-height: 2.05;
+      color: var(--ink);
+      text-align: justify;
+    }
+
+    .letter-body p + p { margin-top: 16px; }
+
+    .letter-sign {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(93, 22, 36, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-family: "Amiri", serif;
+      color: var(--burgundy);
+    }
+
+    .sign-name { font-size: 22px; font-weight: 700; }
+    .sign-date { font-size: 14px; opacity: 0.78; }
+
+    .sheet-vinyl {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(214, 179, 124, 0.16), transparent 60%),
+        linear-gradient(180deg, #1d1114 0%, #10080a 100%);
+      color: var(--paper);
+      padding: 36px 24px 36px;
+      text-align: center;
+    }
+
+    .vinyl-wrap {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #141416 0px,
+          #141416 3px,
+          #262328 4px,
+          #141416 6px
+        );
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.68), inset 0 0 0 2px rgba(214, 179, 124, 0.3);
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl-wrap.playing { animation: spin 9s linear infinite; }
+
+    .vinyl-label {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #8b2035 0%, var(--burgundy-deep) 100%);
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Amiri", serif;
+      color: #fff8ee;
+      font-size: 13px;
+      line-height: 1.25;
+      padding: 6px;
+    }
+
+    .eq {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 5px;
+      height: 26px;
+      margin-bottom: 16px;
+    }
+
+    .eq span {
+      width: 4px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      opacity: 0.45;
+      transition: height 0.25s ease, opacity 0.25s ease;
+    }
+
+    .eq.active span {
+      opacity: 1;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    .eq.active span:nth-child(2) { animation-delay: 0.15s; }
+    .eq.active span:nth-child(3) { animation-delay: 0.3s; }
+    .eq.active span:nth-child(4) { animation-delay: 0.45s; }
+    .eq.active span:nth-child(5) { animation-delay: 0.2s; }
+
+    .play-btn {
+      appearance: none;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, var(--burgundy), #7d1e31);
+      color: #fff8ee;
+      font-family: "Cairo", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 13px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(93, 22, 36, 0.48);
+      transition: transform 0.18s ease;
+    }
+
+    .play-btn:hover { transform: translateY(-2px); }
+
+    .song-caption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: rgba(246, 240, 230, 0.8);
+    }
+
+    .yt-box {
+      margin-top: 18px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(214, 179, 124, 0.35);
+      background: #0b0507;
+      display: none;
+    }
+
+    .yt-box.open { display: block; }
+
+    .yt-box iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      display: block;
+    }
+
+    .yt-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--gold);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(214, 179, 124, 0.55);
+      padding-bottom: 2px;
+    }
+
+    @keyframes revealSheet {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.07) translateY(-1.5%); }
+    }
+    @keyframes shimmer {
+      0%, 65% { left: -120%; }
+      100% { left: 160%; }
+    }
+    @keyframes bobDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes eqBounce {
+      0%, 100% { height: 7px; }
+      50% { height: 25px; }
+    }
+    @keyframes floatSparkles {
+      from { transform: translateY(0); }
+      to { transform: translateY(-14px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" aria-hidden="true"></div>
+
+  <main class="feed">
+    <section class="sheet sheet-cover">
+      <div class="photo-frame">
+        <img src="94581.jpg" alt="ذوالفقار وصفا" />
+      </div>
+      <div class="cover-badge">
+        <div class="date-tag">1 · 1 · 2027</div>
+        <h1 class="cover-title">كل سنة حبك إلي</h1>
+        <div class="names-line">إلى صفا · من ذوالفقار</div>
+        <div class="scroll-hint">اسحب للأسفل لقراءة الرسالة ↓</div>
+      </div>
+    </section>
+
+    <section class="sheet sheet-letter">
+      <div class="letter-header">
+        <div class="letter-to">يا صفا،</div>
+        <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.5s-7.5-4.7-9.5-9.5C1 7.3 3.7 4 7.2 4c2.1 0 3.8 1.1 4.8 2.6C13 5.1 14.7 4 16.8 4 20.3 4 23 7.3 21.5 11c-2 4.8-9.5 9.5-9.5 9.5z" />
+        </svg>
+      </div>
+
+      <div class="letter-body">
+        <p>
+          كل عام وأنتِ أجمل شي طلعلي من هالسنة، وأحلى بداية أريد أبلش بيها السنة الجديدة. خلصت أيامها بحلوها ومرها، بس أحلى شي بيها إنج جنتي يمي، تسمعين سوالفي، وتخففين عليّ ثگل التعب حتى بدون ما تحجين.
+        </p>
+        <p>
+          وأحنا ندخل سنة جديدة، أول أمنية عندي ما هي فلوس ولا غيرها، أمنيتي الله يحفظج إلي، ويطول بعمرج، ويجعل أيامج الجاية كلها راحة بال وضحكة ما تفارق وجهج. عسى كل أمنية بقلبج تتحقق، وكل خطوة تخطيها تكون خير عليج، وتبقين بكل سنة تمر أقرب لروحي وأغلى من البارحة.
+        </p>
+      </div>
+
+      <div class="letter-sign">
+        <div class="sign-name">ذوالفقار</div>
+        <div class="sign-date">بداية 2027</div>
+      </div>
+    </section>
+
+    <section class="sheet sheet-vinyl">
+      <div class="vinyl-wrap" id="vinyl">
+        <div class="vinyl-label">
+          <span>صفا</span>
+          <span>2027</span>
+        </div>
+      </div>
+
+      <div class="eq" id="eq" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <button class="play-btn" id="playBtn" type="button">
+        <span id="playIcon">▶</span>
+        <span>استمع يا قلبي</span>
+      </button>
+
+      <div class="song-caption" id="songCaption">
+        حسين غزال — كل سنة حبك اظل
+      </div>
+
+      <div class="yt-box" id="ytBox">
+        <iframe
+          id="ytFrame"
+          allow="autoplay; encrypted-media"
+          allowfullscreen
+          title="حسين غزال - كل سنة حبك اظل"
+        ></iframe>
+      </div>
+
+      <a class="yt-link" href="https://youtu.be/6eRqQImINlU?si=BsWx3W7SAEhogmWU" target="_blank" rel="noopener">
+        فتح الأغنية على يوتيوب
+      </a>
+    </section>
+  </main>
+
+  <script>
+    const playBtn = document.getElementById("playBtn");
+    const playIcon = document.getElementById("playIcon");
+    const vinyl = document.getElementById("vinyl");
+    const eq = document.getElementById("eq");
+    const ytBox = document.getElementById("ytBox");
+    const ytFrame = document.getElementById("ytFrame");
+    const songCaption = document.getElementById("songCaption");
+
+    const videoId = "6eRqQImINlU";
+    let opened = false;
+
+    playBtn.addEventListener("click", () => {
+      if (!opened) {
+        ytFrame.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+        ytBox.classList.add("open");
+        vinyl.classList.add("playing");
+        eq.classList.add("active");
+        playIcon.textContent = "❚❚";
+        songCaption.textContent = "جاري التشغيل لصفا — كل سنة حبك اظل";
+        opened = true;
+      } else {
+        const isSpinning = vinyl.classList.toggle("playing");
+        eq.classList.toggle("active", isSpinning);
+        playIcon.textContent = isSpinning ? "❚❚" : "▶";
+        songCaption.textContent = isSpinning
+          ? "جاري التشغيل لصفا — كل سنة حبك اظل"
+          : "اضغط على المشغل بالأسفل للإيقاف أو المتابعة";
+      }
+    });
+  </script>
+</body>
+</html>
